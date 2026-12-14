@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘의 퇴근시간 | 바이브코딩 결과물 1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#fff; --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
+    --line:#e5e7eb; --brand:#0b3d91; --brand-2:#1d63d8; --ok:#16a34a;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column;
+       -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px;width:100%}
+
+  header{position:sticky;top:0;z-index:10;background:rgba(246,247,249,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+  .logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#fff;font-size:14px}
+
+  .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;
+       font:inherit;font-weight:700;font-size:15px;border:1px solid transparent;cursor:pointer;user-select:none;
+       transition:transform .08s ease,box-shadow .15s,background .15s}
+  .btn:active{transform:scale(.96)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:#cbd5e1}
+  .btn-primary{background:var(--ink);color:#fff;padding:16px 28px;font-size:17px;border-radius:14px}
+  .btn-primary:hover{background:#1e293b;box-shadow:0 10px 24px rgba(15,23,42,.2)}
+  .ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(29,99,216,.18);animation:rip .5s ease-out forwards;pointer-events:none}
+  .btn-primary .ripple{background:rgba(255,255,255,.35)}
+  @keyframes rip{to{transform:scale(4);opacity:0}}
+
+  main{flex:1;padding:48px 0 32px}
+  .eyebrow{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--brand-2);text-transform:uppercase}
+  h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.03em;line-height:1.25;margin:6px 0 8px}
+  .desc{color:var(--ink-2)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:36px 28px;margin-top:28px;text-align:center}
+  .label{font-size:14px;font-weight:700;color:var(--ink-3)}
+  .time{font-size:clamp(64px,16vw,112px);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin:8px 0 6px;
+        font-variant-numeric:tabular-nums;color:var(--ink);transition:color .2s}
+  .time.rolling{color:var(--ink-3)}
+  .time.done{background:linear-gradient(90deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .msg{min-height:26px;font-weight:600;color:var(--ink-2)}
+
+  .range{position:relative;height:10px;border-radius:999px;background:#eef2f7;margin:26px 0 8px;overflow:visible}
+  .range-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand-2));width:0;transition:width .4s ease}
+  .range-dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--brand-2);
+             transform:translate(-50%,-50%);left:0;opacity:0;transition:left .4s ease,opacity .2s}
+  .range-scale{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink-3)}
+
+  .countdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+  .cd{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px 8px}
+  .cd b{display:block;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .cd span{font-size:12px;color:var(--ink-3);font-weight:600}
+
+  .actions{margin-top:28px;display:flex;justify-content:center}
+
+  .history{margin-top:24px}
+  .history h2{font-size:16px;margin-bottom:10px}
+  .hist-list{display:flex;flex-wrap:wrap;gap:8px}
+  .hist-list span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+  .hist-empty{color:var(--ink-3);font-size:14px}
+
+  footer{padding:24px 0 36px;text-align:center;color:var(--ink-3);font-size:13px}
+  .hide{display:none!important}
+
+  @media (max-width:520px){
+    main{padding:32px 0 24px}
+    .card{padding:28px 18px;border-radius:20px}
+    .btn-primary{width:100%}
+    .nav .btn span.txt{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <span class="logo"><span class="logo-mark">⚡</span>Vibe Coding #1</span>
+    <a class="btn btn-ghost" href="https://lkfhi456.github.io/hdprofile/">← <span class="txt">메인으로</span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="eyebrow">Random Clock-out</div>
+    <h1>오늘의 퇴근 예정시간</h1>
+    <p class="desc">17:00 ~ 19:00 사이에서 오늘의 퇴근시간을 랜덤으로 뽑아드립니다.</p>
+
+    <div class="card">
+      <div class="label" id="label">버튼을 눌러 뽑아보세요</div>
+      <div class="time" id="time">--:--</div>
+      <div class="msg" id="msg">&nbsp;</div>
+
+      <div class="range">
+        <div class="range-fill" id="fill"></div>
+        <div class="range-dot" id="dot"></div>
+      </div>
+      <div class="range-scale"><span>17:00</span><span>18:00</span><span>19:00</span></div>
+
+      <div class="countdown hide" id="countdown">
+        <div class="cd"><b id="cdH">00</b><span>시간</span></div>
+        <div class="cd"><b id="cdM">00</b><span>분</span></div>
+        <div class="cd"><b id="cdS">00</b><span>초</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="drawBtn">🎲 퇴근시간 뽑기</button>
+      </div>
+    </div>
+
+    <div class="history">
+      <h2>이번에 뽑은 기록</h2>
+      <div class="hist-list" id="hist"><span class="hist-empty">아직 기록이 없습니다</span></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <a class="btn btn-ghost" href="https://lkfhi456.github.io/hdprofile/">← 메인으로 돌아가기</a>
+</footer>
+
+<script>
+  const START = 17*60, END = 19*60; // 분 단위
+  const $ = id => document.getElementById(id);
+  const timeEl=$('time'), msgEl=$('msg'), labelEl=$('label'), btn=$('drawBtn');
+  let target=null, timer=null, history=[];
+
+  const fmt = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const rand = () => START + Math.floor(Math.random()*(END-START+1));
+  const pad = n => String(n).padStart(2,'0');
+
+  // 클릭 즉시 리플
+  document.querySelectorAll('.btn').forEach(el=>el.addEventListener('pointerdown',e=>{
+    const r=el.getBoundingClientRect(), s=Math.max(r.width,r.height), d=document.createElement('span');
+    d.className='ripple'; d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+    el.appendChild(d); setTimeout(()=>d.remove(),500);
+  }));
+
+  btn.addEventListener('click',()=>{
+    btn.disabled=true;
+    clearInterval(timer);
+    $('countdown').classList.add('hide');
+    timeEl.className='time rolling';
+    labelEl.textContent='뽑는 중...';
+    msgEl.innerHTML='&nbsp;';
+
+    const result = rand();
+    let n=0, total=18;
+    (function roll(){
+      timeEl.textContent = fmt(rand());
+      if(++n < total){ setTimeout(roll, 40 + n*n*1.2); }
+      else{ show(result); }
+    })();
+  });
+
+  function show(m){
+    timeEl.textContent = fmt(m);
+    timeEl.className='time done';
+    labelEl.textContent='오늘의 퇴근 예정시간';
+    const pct = (m-START)/(END-START)*100;
+    $('fill').style.width=pct+'%';
+    $('dot').style.left=pct+'%'; $('dot').style.opacity=1;
+
+    msgEl.textContent = m<=17*60+20 ? '🎉 칼퇴각! 오늘은 운이 좋네요'
+                      : m<=18*60     ? '😊 무난한 퇴근이에요'
+                      : m<=18*60+30  ? '💪 조금만 더 힘내요'
+                      :                '☕ 오늘은 좀 길어지겠네요';
+
+    history.unshift(fmt(m)); history=history.slice(0,10);
+    $('hist').innerHTML = history.map(t=>`<span>${t}</span>`).join('');
+
+    const now=new Date();
+    target=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(m/60),m%60,0);
+    tick(); timer=setInterval(tick,1000);
+    $('countdown').classList.remove('hide');
+    btn.disabled=false;
+    btn.textContent='🎲 다시 뽑기';
+  }
+
+  function tick(){
+    let diff=Math.floor((target-new Date())/1000);
+    if(diff<=0){
+      clearInterval(timer);
+      $('cdH').textContent=$('cdM').textContent=$('cdS').textContent='00';
+      msgEl.textContent='🏃 퇴근 시간이 지났어요! 어서 퇴근하세요';
+      return;
+    }
+    $('cdH').textContent=pad(Math.floor(diff/3600));
+    $('cdM').textContent=pad(Math.floor(diff%3600/60));
+    $('cdS').textContent=pad(diff%60);
+  }
+</script>
+</body>
+</html>
