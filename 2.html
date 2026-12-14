@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘의 도시락 뽑기 | 바이브코딩 결과물 2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#fff; --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
+    --line:#e5e7eb; --brand:#0b3d91; --brand-2:#1d63d8;
+    --a:#f59e0b; --b:#16a34a; --c:#e11d48;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column;
+       -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px;width:100%}
+
+  header{position:sticky;top:0;z-index:10;background:rgba(246,247,249,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+  .logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#fff;font-size:14px}
+
+  .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;
+       font:inherit;font-weight:700;font-size:15px;border:1px solid transparent;cursor:pointer;user-select:none;
+       transition:transform .08s ease,box-shadow .15s,background .15s}
+  .btn:active{transform:scale(.96)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:#cbd5e1}
+  .btn-primary{background:var(--ink);color:#fff;padding:16px 28px;font-size:17px;border-radius:14px}
+  .btn-primary:hover{background:#1e293b;box-shadow:0 10px 24px rgba(15,23,42,.2)}
+  .ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(29,99,216,.18);animation:rip .5s ease-out forwards;pointer-events:none}
+  .btn-primary .ripple{background:rgba(255,255,255,.35)}
+  @keyframes rip{to{transform:scale(4);opacity:0}}
+
+  main{flex:1;padding:48px 0 32px}
+  .eyebrow{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--brand-2);text-transform:uppercase}
+  h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.03em;line-height:1.25;margin:6px 0 8px}
+  .desc{color:var(--ink-2)}
+
+  .boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+  .box{--c:var(--a);position:relative;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:24px 14px 18px;text-align:center;
+       transition:transform .12s ease,border-color .12s,box-shadow .12s,opacity .2s}
+  .box[data-k="B"]{--c:var(--b)} .box[data-k="C"]{--c:var(--c)}
+  .box .emoji{font-size:44px;line-height:1}
+  .box .letter{width:44px;height:44px;margin:12px auto 8px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800;
+               background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+  .box input{width:100%;border:1px solid transparent;background:transparent;text-align:center;font:inherit;font-weight:700;font-size:15px;color:var(--ink);
+             padding:6px 8px;border-radius:8px;transition:border-color .12s,background .12s}
+  .box input:hover{border-color:var(--line)}
+  .box input:focus{outline:none;border-color:var(--brand-2);background:#f8fafc}
+  .box .cnt{font-size:12px;color:var(--ink-3);font-weight:600;margin-top:4px}
+  .box.hl{border-color:var(--c);transform:translateY(-4px);box-shadow:0 10px 24px color-mix(in srgb,var(--c) 22%,transparent)}
+  .box.win{border-color:var(--c);transform:translateY(-6px) scale(1.04);box-shadow:0 14px 34px color-mix(in srgb,var(--c) 30%,transparent);animation:bounce .45s ease}
+  .box.win::after{content:"오늘의 선택!";position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;
+                  background:var(--c);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .boxes.decided .box:not(.win){opacity:.45}
+  @keyframes bounce{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.07)}100%{transform:translateY(-6px) scale(1.04)}}
+
+  .result{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:28px;margin-top:22px;text-align:center}
+  .result .label{font-size:14px;font-weight:700;color:var(--ink-3)}
+  .result .pick{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.03em;margin:4px 0;min-height:1.3em}
+  .result .msg{color:var(--ink-2);font-weight:600;min-height:26px}
+  .actions{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  .history{margin-top:24px}
+  .history h2{font-size:16px;margin-bottom:10px}
+  .hist-list{display:flex;flex-wrap:wrap;gap:8px}
+  .hist-list span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+  .hist-empty{color:var(--ink-3);font-size:14px;font-weight:500!important;border:none!important;background:none!important;padding:0!important}
+
+  footer{padding:24px 0 36px;text-align:center}
+
+  @media (max-width:520px){
+    main{padding:32px 0 24px}
+    .boxes{gap:8px}
+    .box{padding:18px 6px 14px;border-radius:16px}
+    .box .emoji{font-size:34px}
+    .box .letter{width:36px;height:36px;font-size:18px}
+    .box input{font-size:13px;padding:4px}
+    .btn-primary{width:100%}
+    .nav .btn span.txt{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <span class="logo"><span class="logo-mark">⚡</span>Vibe Coding #2</span>
+    <a class="btn btn-ghost" href="https://lkfhi456.github.io/hdprofile/">← <span class="txt">메인으로</span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="eyebrow">Lunch Picker</div>
+    <h1>오늘 점심, 어떤 도시락?</h1>
+    <p class="desc">고민은 그만! A · B · C 도시락 중 하나를 대신 골라드립니다. 도시락 이름을 눌러 메뉴명을 바꿀 수도 있어요.</p>
+
+    <div class="boxes" id="boxes">
+      <div class="box" data-k="A">
+        <div class="emoji">🍱</div>
+        <div class="letter">A</div>
+        <input value="A 도시락" maxlength="12" aria-label="A 도시락 이름">
+        <div class="cnt">0회 당첨</div>
+      </div>
+      <div class="box" data-k="B">
+        <div class="emoji">🍙</div>
+        <div class="letter">B</div>
+        <input value="B 도시락" maxlength="12" aria-label="B 도시락 이름">
+        <div class="cnt">0회 당첨</div>
+      </div>
+      <div class="box" data-k="C">
+        <div class="emoji">🥗</div>
+        <div class="letter">C</div>
+        <input value="C 도시락" maxlength="12" aria-label="C 도시락 이름">
+        <div class="cnt">0회 당첨</div>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="label" id="label">버튼을 눌러 뽑아보세요</div>
+      <div class="pick" id="pick">?</div>
+      <div class="msg" id="msg">&nbsp;</div>
+      <div class="actions">
+        <button class="btn btn-primary" id="drawBtn">🎲 도시락 뽑기</button>
+      </div>
+    </div>
+
+    <div class="history">
+      <h2>이번에 뽑은 기록</h2>
+      <div class="hist-list" id="hist"><span class="hist-empty">아직 기록이 없습니다</span></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <a class="btn btn-ghost" href="https://lkfhi456.github.io/hdprofile/">← 메인으로 돌아가기</a>
+</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const boxes=[...document.querySelectorAll('.box')], wrap=$('boxes'), btn=$('drawBtn');
+  const counts=[0,0,0]; let history=[];
+  const msgs=['맛있게 드세요! 😋','오늘 점심 당첨 🎉','탁월한 선택이에요 👍','든든하게 먹고 오후도 힘내요 💪'];
+  const nameOf = i => boxes[i].querySelector('input').value.trim() || ['A','B','C'][i]+' 도시락';
+
+  // 클릭 즉시 리플
+  document.querySelectorAll('.btn').forEach(el=>el.addEventListener('pointerdown',e=>{
+    const r=el.getBoundingClientRect(), s=Math.max(r.width,r.height), d=document.createElement('span');
+    d.className='ripple'; d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+    el.appendChild(d); setTimeout(()=>d.remove(),500);
+  }));
+
+  btn.addEventListener('click',()=>{
+    btn.disabled=true;
+    wrap.classList.remove('decided');
+    boxes.forEach(b=>b.classList.remove('win','hl'));
+    $('label').textContent='고르는 중...';
+    $('pick').textContent='...';
+    $('msg').innerHTML='&nbsp;';
+
+    const result=Math.floor(Math.random()*3);
+    const steps=12+result+3*Math.floor(Math.random()*2); // 마지막에 result 칸에서 멈추도록
+    let i=0, cur=0;
+    (function spin(){
+      boxes.forEach(b=>b.classList.remove('hl'));
+      cur=i%3; boxes[cur].classList.add('hl');
+      if(i<steps){ i++; setTimeout(spin, 50 + i*i*1.6); }
+      else finish(cur);
+    })();
+  });
+
+  function finish(k){
+    boxes[k].classList.remove('hl');
+    boxes[k].classList.add('win');
+    wrap.classList.add('decided');
+    counts[k]++;
+    boxes[k].querySelector('.cnt').textContent=counts[k]+'회 당첨';
+
+    const name=nameOf(k);
+    $('label').textContent='오늘의 점심은';
+    $('pick').textContent=boxes[k].querySelector('.emoji').textContent+' '+name;
+    $('msg').textContent=msgs[Math.floor(Math.random()*msgs.length)];
+
+    history.unshift(name); history=history.slice(0,10);
+    $('hist').innerHTML=history.map(t=>`<span>${t.replace(/[<>&]/g,'')}</span>`).join('');
+
+    btn.disabled=false;
+    btn.textContent='🎲 다시 뽑기';
+  }
+</script>
+</body>
+</html>
